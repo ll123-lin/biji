@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Personal-KB{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">📚 Personal-KB</a>
+    <nav class="topnav">
+      <a class="btn primary" href="/new">＋ 新建笔记</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>Personal-KB · 个人知识库与 AI 自动归纳</span>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

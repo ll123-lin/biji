@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}笔记列表 · Personal-KB{% endblock %}
+
+{% block content %}
+<section class="searchbar">
+  <form action="/" method="get" class="search-form">
+    <input
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="搜索标题、正文、摘要或标签…"
+      autocomplete="off"
+      autofocus
+    >
+    {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+    <button class="btn" type="submit">搜索</button>
+    {% if q or tag %}
+      <a class="btn ghost" href="/">清除</a>
+    {% endif %}
+  </form>
+
+  {% if all_tags %}
+  <div class="tag-row">
+    <span class="tag-row__label">标签：</span>
+    <a class="chip {% if not tag %}chip--active{% endif %}" href="/{% if q %}?q={{ q | urlencode }}{% endif %}">全部</a>
+    {% for t in all_tags %}
+      <a
+        class="chip {% if tag == t %}chip--active{% endif %}"
+        href="/?tag={{ t | urlencode }}{% if q %}&q={{ q | urlencode }}{% endif %}"
+      >{{ t }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<p class="result-meta">
+  {% if q or tag %}
+    命中 <strong>{{ total }}</strong> 篇
+    {% if q %} · 关键词「{{ q }}」{% endif %}
+    {% if tag %} · 标签「{{ tag }}」{% endif %}
+  {% else %}
+    共 <strong>{{ total }}</strong> 篇笔记
+  {% endif %}
+</p>
+
+{% if notes %}
+<section class="note-list">
+  {% for note in notes %}
+  <article class="card">
+    <h2 class="card__title">
+      <a href="/note/{{ note.id }}">{{ note.title }}</a>
+    </h2>
+    <p class="card__meta">
+      更新于 {{ note.updated_at.strftime('%Y-%m-%d %H:%M') }} · #{{ note.id }}
+    </p>
+    <p class="card__excerpt">
+      {% if note.summary %}
+        {{ note.summary | replace('\n', ' ') | truncate(140, True, '…') }}
+      {% else %}
+        {{ note.content | replace('\n', ' ') | truncate(140, True, '…') }}
+      {% endif %}
+    </p>
+    {% if note.tag_list %}
+    <div class="card__tags">
+      {% for t in note.tag_list %}
+        <a class="chip chip--sm" href="/?tag={{ t | urlencode }}">{{ t }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty">
+  {% if q or tag %}
+    <p>没有匹配的笔记。</p>
+    <p><a class="btn" href="/">返回全部</a></p>
+  {% else %}
+    <p>还没有笔记。</p>
+    <p><a class="btn primary" href="/new">写下第一篇</a></p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

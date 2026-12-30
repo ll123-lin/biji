@@ -1,0 +1,15 @@
+# Personal-KB 定时任务示例
+# 安装：crontab -e  → 粘贴以下内容（路径按实际部署目录改）
+# 查看：crontab -l      日志：tail -f /var/log/kb-backup.log
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 每天 03:30 备份 kb.db 并上传 OSS
+30 3 * * * /opt/my-kb/scripts/backup.sh >> /var/log/kb-backup.log 2>&1
+
+# （可选）每周日 04:00 用 sqlite3 顺手做一次 VACUUM 前的手动备份留档，30 天前的自动清理已由脚本负责
+# 0 4 * * 0 /opt/my-kb/scripts/backup.sh >> /var/log/kb-backup.log 2>&1
+
+# （可选）每天 05:00 检查磁盘，占用超 80% 时清空 Docker 悬空镜像
+# 0 5 * * * docker image prune -f >> /var/log/kb-prune.log 2>&1

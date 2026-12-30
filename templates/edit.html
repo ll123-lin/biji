@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Personal-KB{% endblock %}
+
+{% block content %}
+<section class="editor">
+  <h1 class="page-title">{{ heading }}</h1>
+
+  <form action="{{ action }}" method="post" class="edit-form">
+    <label class="field">
+      <span class="field__label">标题</span>
+      <input
+        type="text"
+        name="title"
+        value="{{ note.title if note else '' }}"
+        placeholder="给这篇笔记起个标题"
+        required
+        maxlength="200"
+        autocomplete="off"
+      >
+    </label>
+
+    <label class="field">
+      <span class="field__label">正文（Markdown）</span>
+      <textarea
+        name="content"
+        rows="22"
+        placeholder="# 支持 Markdown 语法&#10;&#10;- 列表&#10;- **加粗**&#10;- `代码`"
+        required
+        spellcheck="false"
+      >{{ note.content if note else '' }}</textarea>
+    </label>
+
+    <p class="hint">保存后会在后台自动调用 DeepSeek 生成摘要和标签，稍等几秒刷新详情页即可看到。</p>
+
+    <div class="form-actions">
+      <button class="btn primary" type="submit">保存</button>
+      <a class="btn ghost" href="{% if note %}/note/{{ note.id }}{% else %}/{% endif %}">取消</a>
+    </div>
+  </form>
+</section>
+
+{% if note %}
+<section class="danger-zone">
+  <form
+    action="/delete/{{ note.id }}"
+    method="post"
+    onsubmit="return confirm('确定删除这篇笔记？此操作不可恢复。');"
+  >
+    <button class="btn danger" type="submit">删除这篇笔记</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

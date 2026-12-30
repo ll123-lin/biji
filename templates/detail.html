@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Personal-KB{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <nav class="breadcrumb"><a href="/">← 返回列表</a></nav>
+
+  <h1 class="page-title">{{ note.title }}</h1>
+  <p class="detail__meta">
+    创建于 {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}
+    · 更新于 {{ note.updated_at.strftime('%Y-%m-%d %H:%M') }}
+    · #{{ note.id }}
+  </p>
+
+  <section class="ai-box">
+    <h2 class="ai-box__title">🤖 AI 摘要</h2>
+    {% if note.summary %}
+      <p class="ai-box__summary">{{ note.summary }}</p>
+    {% else %}
+      <p class="ai-box__summary muted">
+        尚无摘要。已配置 DeepSeek Key 时会自动生成，几秒后页面会自动刷新一次。
+      </p>
+    {% endif %}
+
+    {% if note.tag_list %}
+      <div class="card__tags">
+        {% for t in note.tag_list %}
+          <a class="chip chip--sm" href="/?tag={{ t | urlencode }}">{{ t }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="markdown-body" id="note-body" data-raw="{{ note.content }}"></section>
+
+  <div class="form-actions">
+    <a class="btn primary" href="/edit/{{ note.id }}">编辑</a>
+    <form
+      action="/delete/{{ note.id }}"
+      method="post"
+      onsubmit="return confirm('确定删除这篇笔记？此操作不可恢复。');"
+    >
+      <button class="btn danger" type="submit">删除</button>
+    </form>
+  </div>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+  (function () {
+    var el = document.getElementById('note-body');
+    if (!el) return;
+    var raw = el.dataset.raw || '';
+    if (window.marked && typeof window.marked.parse === 'function') {
+      el.innerHTML = window.marked.parse(raw);
+    } else {
+      // CDN 不可用时降级为纯文本展示，保证内容可读
+      el.textContent = raw;
+      el.classList.add('markdown-body--plain');
+    }
+  })();
+
+  {% if not note.summary %}
+  (function () {
+    // 摘要尚未生成时自动刷新一次（每篇笔记每个会话只刷一次，避免无限刷新）
+    var key = 'kb-await-summary-{{ note.id }}';
+    try {
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        setTimeout(function () { window.location.reload(); }, 4000);
+      }
+    } catch (e) { /* 忽略隐私模式下的 sessionStorage 异常 */ }
+  })();
+  {% endif %}
+</script>
+{% endblock %}

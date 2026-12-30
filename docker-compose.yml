@@ -1,0 +1,32 @@
+services:
+  app:
+    # 本地开发：docker compose up -d --build 会直接用 build 构建
+    # 服务器：  docker compose pull && docker compose up -d 只拉镜像，不构建（2G 内存不构建）
+    image: ${IMAGE:-ghcr.io/your-github-user/my-kb:latest}
+    build:
+      context: .
+    container_name: kb-app
+    restart: unless-stopped
+
+    env_file:
+      - .env
+    environment:
+      # 容器内用绝对路径，配合下方 volume 挂到宿主机 ./data（注意是 4 个斜杠）
+      DATABASE_URL: sqlite:////app/data/kb.db
+      TZ: Asia/Shanghai
+
+    ports:
+      # 只监听回环地址，公网流量必须经过宿主机 Nginx
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      # 关键：SQLite 落在宿主机目录，容器重建不丢数据
+      - ./data:/app/data
+
+    mem_limit: 512m
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
